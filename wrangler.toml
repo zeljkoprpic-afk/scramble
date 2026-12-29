@@ -1,0 +1,4 @@
+# Cloudflare Pages konfiguracija za Scramble PWA.
+name = "scramble"
+pages_build_output_dir = "build/web"
+compatibility_date = "2026-10-01"
