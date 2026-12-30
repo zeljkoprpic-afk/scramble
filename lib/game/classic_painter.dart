@@ -26,12 +26,10 @@ class ClassicScenePainter {
   static const Color _black = Color(0xFF000000);
   static const Color _navy = Color(0xFF000056);
   static const Color _white = Color(0xFFFFFFFF);
-  static const Color _silver = Color(0xFFC3C3D9);
   static const Color _yellow = Color(0xFFE0E000);
   static const Color _orange = Color(0xFFFF9215);
   static const Color _redOrange = Color(0xFFE03E00);
   static const Color _red = Color(0xFFFF200F);
-  static const Color _darkRed = Color(0xFFE00000);
   static const Color _magenta = Color(0xFFE000D9);
   static const Color _violet = Color(0xFF8500D9);
   static const Color _blue = Color(0xFF1831FF);
@@ -664,27 +662,19 @@ class ClassicScenePainter {
     final stone = Paint()..color = _stone;
     final stoneDark = Paint()..color = _stoneDark;
     final green = Paint()..color = _green;
-    final cyan = Paint()..color = _brightCyan;
     final magenta = Paint()..color = _magenta;
     for (var wx = start; wx <= scroll + GameConfig.width + step; wx += step) {
       final x0 = wx - scroll;
       final h = _snap(stage.bottomAt(wx + step / 2));
       if (h >= GameConfig.height - 4) continue;
-      final top = h - 13;
-      final even = (wx / step).floor().isEven;
-      canvas.drawRect(Rect.fromLTWH(x0, top, step + 0.4, 13), magenta);
-      // Gornji red: naizmjenični zeleni i cijan blokovi u magenta okviru.
-      canvas.drawRect(
-        Rect.fromLTWH(x0 + 1, top + 1, 6, 6),
-        even ? green : cyan,
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(x0 + 9, top + 1, 6, 6),
-        even ? cyan : green,
-      );
+      final top = h - 15;
+      canvas.drawRect(Rect.fromLTWH(x0, top, step + 0.4, 15), magenta);
+      // Gornji red: naizmjenični zeleni blokovi u magenta okviru.
+      canvas.drawRect(Rect.fromLTWH(x0 + 1, top + 1, 6, 7), green);
+      canvas.drawRect(Rect.fromLTWH(x0 + 9, top + 1, 6, 7), green);
       // Donji red: kameni pojas s magenta zupcima.
-      canvas.drawRect(Rect.fromLTWH(x0, top + 7.5, step + 0.4, 5.5), stone);
-      canvas.drawRect(Rect.fromLTWH(x0 + 5, top + 8.5, 5, 3), magenta);
+      canvas.drawRect(Rect.fromLTWH(x0, top + 8.5, step + 0.4, 6.5), stone);
+      canvas.drawRect(Rect.fromLTWH(x0 + 5, top + 9.5, 5, 3), magenta);
       canvas.drawRect(Rect.fromLTWH(x0, h - 0.8, step + 0.4, 1.8), stoneDark);
     }
   }
