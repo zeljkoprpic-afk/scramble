@@ -69,7 +69,7 @@ class SettingsScreen extends StatelessWidget {
                                 _ToggleRow(
                                   icon: Icons.videogame_asset_rounded,
                                   title: 'Klasični izgled',
-                                  subtitle: 'Arkadna piksel grafika na crnoj pozadini uz CRT linije.',
+                                  subtitle: 'Zadano: grafika u duhu originalnog Scramblea (1981.) uz CRT linije.',
                                   value: controller.classicLook,
                                   onChanged: controller.setClassicLook,
                                 ),

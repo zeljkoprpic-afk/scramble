@@ -4,14 +4,14 @@ class AppSettings {
     this.sound = true,
     this.haptics = true,
     this.reducedEffects = false,
-    this.classicLook = false,
+    this.classicLook = true,
   });
 
   final bool sound;
   final bool haptics;
   final bool reducedEffects;
 
-  /// Klasični arkadni izgled igre (piksel grafika na crnoj pozadini).
+  /// Klasični arkadni izgled igre u duhu originalnog Scramblea (1981.).
   final bool classicLook;
 
   AppSettings copyWith({
@@ -39,6 +39,6 @@ class AppSettings {
     sound: json['sound'] as bool? ?? true,
     haptics: json['haptics'] as bool? ?? true,
     reducedEffects: json['reducedEffects'] as bool? ?? false,
-    classicLook: json['classicLook'] as bool? ?? false,
+    classicLook: json['classicLook'] as bool? ?? true,
   );
 }

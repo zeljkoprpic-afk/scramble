@@ -48,6 +48,9 @@ void main() {
     expect(engine.classicLook, isTrue);
 
     engine.applySettings(const AppSettings());
+    expect(engine.classicLook, isTrue);
+
+    engine.applySettings(const AppSettings(classicLook: false));
     expect(engine.classicLook, isFalse);
 
     engine.applySettings(const AppSettings(classicLook: true));

@@ -6,84 +6,121 @@ import '../core/theme/app_theme.dart';
 import 'game_config.dart';
 import 'game_engine.dart';
 import 'game_models.dart';
-import 'stage_generator.dart';
 
-/// Klasični (arkadni) renderer igre: piksel grafika na crnoj pozadini.
+enum _TerrainPattern { solid, baseA, baseB }
+
+/// Klasični (arkadni) renderer igre u duhu originalnog Scramblea (Konami,
+/// 1981.): zasićeni obojani teren sa svijetlim nazubljenim rubom, tamno plavo
+/// nebo u otvorenim fazama, crna pozadina u špiljama i bazama, piksel font i
+/// originalni HUD (1UP / HIGH SCORE / 1ST–BASE / FUEL / OIL).
 ///
-/// Crta istu scenu kao neonski renderer, ali bez gradijenata i neonskog sjaja —
-/// u duhu originalnih arkadnih pucačina, s krupnim pikselima i CRT linijama.
-/// Uključuje se postavkom `classicLook`. Koordinate su iste logičke (960×540)
-/// i canvas je već skaliran u [GamePainter].
+/// Uključuje se postavkom `classicLook` (zadano uključeno). Koordinate su iste
+/// logičke (960×540) i canvas je već skaliran u [GamePainter].
 class ClassicScenePainter {
   ClassicScenePainter(this.engine);
 
   final GameEngine engine;
 
-  // Paleta klasičnog arkadnog ekrana.
+  // Paleta originalnog arkadnog ekrana (uzorkovana s izvornih snimki).
   static const Color _black = Color(0xFF000000);
+  static const Color _navy = Color(0xFF000056);
   static const Color _white = Color(0xFFFFFFFF);
-  static const Color _green = Color(0xFF4CE35C);
-  static const Color _yellow = Color(0xFFFFD23F);
-  static const Color _red = Color(0xFFFF4B4B);
-  static const Color _cyan = Color(0xFF3FE8FF);
-  static const Color _orange = Color(0xFFFF9A2E);
-  static const Color _magenta = Color(0xFFFF5FD2);
+  static const Color _silver = Color(0xFFC3C3D9);
+  static const Color _yellow = Color(0xFFE0E000);
+  static const Color _orange = Color(0xFFFF9215);
+  static const Color _redOrange = Color(0xFFE03E00);
+  static const Color _red = Color(0xFFFF200F);
+  static const Color _darkRed = Color(0xFFE00000);
+  static const Color _magenta = Color(0xFFE000D9);
+  static const Color _violet = Color(0xFF8500D9);
+  static const Color _blue = Color(0xFF1831FF);
+  static const Color _cyan = Color(0xFF00C3D9);
+  static const Color _brightCyan = Color(0xFF2BE8FF);
+  static const Color _green = Color(0xFF1DC300);
 
   // ---------------------------------------------------------------------------
   // Piksel sprajtovi
   // ---------------------------------------------------------------------------
 
-  /// Brod (nos prema desno): W = bijelo, C = cijan, R = crveni vrh krila.
+  /// Brod (nos prema desno): W = bijelo, R = crveno, M = ružičasti rep,
+  /// C = cijan kokpit.
   static const List<String> _shipSprite = [
-    '....R.......',
-    '..WWWW......',
-    '.WWCCCWWWWW.',
-    'WWCCCCCCWCCW',
-    '.WWCCCWWWWW.',
-    '..WWWW......',
-    '....R.......',
+    '.........WWWWW.....',
+    '.......WWWWRRWWW...',
+    '.....WWWWRRWWCCWW..',
+    '...WWWWRRRRWWCCWWW.',
+    '.MMWWWRRRRWWWWWWWWW',
+    '...WWWWRRRRWWWWWWW.',
+    '.....WWWWRRRRWWWW..',
+    '.......WWWWRRWWW...',
+    '.........WWWWW.....',
   ];
   static const Map<String, Color> _shipPalette = {
     'W': _white,
-    'C': _cyan,
     'R': _red,
+    'M': _magenta,
+    'C': _brightCyan,
   };
 
-  /// Spremnik goriva: W = bijeli okvir, G = zeleno tijelo, Y = žuta munja.
+  /// Spremnik goriva: originalna ružičasta raketna baza s narančastim
+  /// bokovima i zeleno-plavim postoljem.
   static const List<String> _fuelSprite = [
-    '.WWWWWWWW.',
-    'WGGGGGGGGW',
-    'WGGGYYGGGW',
-    'WGGYYYYGGW',
-    'WGGGYYGGGW',
-    'WGGGGGGGGW',
-    '.WWWWWWWW.',
+    '.....M.....',
+    '....MMM....',
+    '....MMM....',
+    '....MMM....',
+    '...OMMMO...',
+    '...OMMMO...',
+    '..OOMMMOO..',
+    '..OOMMMOO..',
+    '..OOMGMOO..',
+    '..OOGGGGO..',
+    '..OOGGGGO..',
+    '..BBGGGBB..',
+    '..BBBBBBB..',
+    '...B...B...',
+    '...B...B...',
   ];
-  static const Map<String, Color> _fuelPalette = {
-    'W': _white,
+  static const Map<String, Color> _fuelPinkPalette = {
+    'M': _magenta,
+    'O': _orange,
     'G': _green,
-    'Y': _yellow,
+    'B': _blue,
+  };
+  static const Map<String, Color> _fuelTechPalette = {
+    'M': _white,
+    'O': _cyan,
+    'G': _red,
+    'B': _blue,
   };
 
-  /// Top: W = bijeli rub, R = crvena kupola.
+  /// Top: crveno-bijela kupola s cijan postoljem.
   static const List<String> _turretSprite = [
-    '...RRR...',
-    '..RRRRR..',
-    '.RRWRWRR.',
-    'RRRRRRRRR',
-    'WWWWWWWWW',
-    '.WWWWWWW.',
+    '...RRRR...',
+    '..RRWWRR..',
+    '.RRRRRRRR.',
+    'RRWRRRRWRR',
+    'CCCCCCCCCC',
+    'BBCBCCBCBB',
+    '.BBBBBBBB.',
+    '..BB..BB..',
   ];
-  static const Map<String, Color> _turretPalette = {'W': _white, 'R': _red};
+  static const Map<String, Color> _turretPalette = {
+    'R': _red,
+    'W': _white,
+    'C': _cyan,
+    'B': _blue,
+  };
 
-  /// Raketa na kraju 6. faze: W = bijelo, R = crveno.
+  /// Raketa na kraju 6. faze: bijelo tijelo, crveni vrh i krila, cijan prozor.
   static const List<String> _rocketSprite = [
-    '....WW....',
-    '...WRRW...',
-    '...WRRW...',
-    '...WRRW...',
-    '...WRRW...',
-    '...WRRW...',
+    '....RR....',
+    '...RRRR...',
+    '...WWWW...',
+    '...WCCW...',
+    '...WWWW...',
+    '...WWWW...',
+    '...WWWW...',
     '...WRRW...',
     '...WRRW...',
     '...WRRW...',
@@ -91,89 +128,162 @@ class ClassicScenePainter {
     '...WRRW...',
     'W..WRRW..W',
     'WW.WRRW.WW',
-    'WWWWRRWWWW',
-    '.WWWRRWWW.',
-    '..WWRRWW..',
-    '...WRRW...',
-    '....WW....',
+    'WRWWWWWWRW',
+    'WRRWWWWRRW',
+    '.RRWWWWRR.',
+    '..RWWWWR..',
   ];
-  static const Map<String, Color> _rocketPalette = {'W': _white, 'R': _red};
+  static const Map<String, Color> _rocketPalette = {
+    'W': _white,
+    'R': _red,
+    'C': _brightCyan,
+  };
 
-  /// NLO tanjur: W = kupola, Y = žuti tanjur, R = crvena svjetla.
+  /// NLO tanjur: zelena kupola, crveno-žuta svjetla i ljubičasti nosač.
   static const List<String> _saucerSprite = [
-    '....WWW....',
-    '...WWWWW...',
-    '.YYYYYYYYY.',
-    'YYYYYYYYYYY',
-    '.Y.R.Y.R.Y.',
+    '....GGGGG....',
+    '..GGRRYYRGG..',
+    '.GGGRRYYRGGG.',
+    'GGGGGRRGGGGGG',
+    '.PPPPPPPPPPP.',
+    '..PP.PPP.PP..',
+    '..PP.....PP..',
+    '.PP.......PP.',
   ];
   static const Map<String, Color> _saucerPalette = {
-    'W': _white,
-    'Y': _yellow,
+    'G': _green,
     'R': _red,
-  };
-
-  /// Samonavodeća raketa: W = vrh i krila, R = crveno tijelo.
-  static const List<String> _missileSprite = [
-    '..WWWRRRW',
-    'RRRRRRRRW',
-    '..WWWRRRW',
-  ];
-  static const Map<String, Color> _missilePalette = {'W': _white, 'R': _red};
-
-  /// Vatrena kugla: Y = žuta, O = narančasta, W = bijela jezgra.
-  static const List<String> _fireballSprite = [
-    '..Y..',
-    '.YOY.',
-    'YOWOY',
-    '.YOY.',
-    '..Y..',
-  ];
-  static const Map<String, Color> _fireballPalette = {
-    'W': _white,
     'Y': _yellow,
-    'O': _orange,
+    'P': _violet,
+  };
+
+  /// Samonavodeća raketa: crveno tijelo, bijeli vrh i cijan prozor.
+  static const List<String> _missileSprite = [
+    '..RRRRRWWW',
+    'WWRRRRRRRW',
+    'WWRRRRRRRW',
+    '..RRRRRWWW',
+  ];
+  static const Map<String, Color> _missilePalette = {'R': _red, 'W': _white};
+
+  /// Meteor: šiljata šarena zvijezda (cijan, magenta, žuta, bijela jezgra).
+  static const List<String> _meteorSprite = [
+    '....C....',
+    '..M.C.M..',
+    '...CYC...',
+    '.MCYWYCM.',
+    'CCYYWYYCC',
+    '.MCYWYCM.',
+    '...CYC...',
+    '..M.C.M..',
+    '....C....',
+  ];
+  static const Map<String, Color> _meteorPalette = {
+    'C': _cyan,
+    'M': _magenta,
+    'Y': _yellow,
+    'W': _white,
   };
 
   // ---------------------------------------------------------------------------
-  // Stilovi teksta
+  // Piksel font (5×7) u duhu originalnog arkadnog fonta
   // ---------------------------------------------------------------------------
 
-  static const _labelStyle = TextStyle(
-    fontFamily: 'Orbitron',
-    fontSize: 10,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 2.0,
-    color: _green,
-  );
-  static const _smallStyle = TextStyle(
-    fontFamily: 'Orbitron',
-    fontSize: 11,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 1.2,
-    color: _white,
-  );
-  static const _scoreStyle = TextStyle(
-    fontFamily: 'Orbitron',
-    fontSize: 24,
-    fontWeight: FontWeight.w800,
-    letterSpacing: 2.0,
-    color: _white,
-  );
-  static const _stageStyle = TextStyle(
-    fontFamily: 'Orbitron',
-    fontSize: 12,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 1.6,
-    color: _yellow,
-  );
-  static const _stageTitleStyle = TextStyle(
-    fontFamily: 'Orbitron',
-    fontSize: 11,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 2.4,
-    color: _white,
-  );
+  static const Map<String, List<String>> _glyphs = {
+    '0': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+    '1': ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+    '2': ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+    '3': ['.###.', '#...#', '....#', '..##.', '....#', '#...#', '.###.'],
+    '4': ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+    '5': ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+    '6': ['.###.', '#...#', '#....', '####.', '#...#', '#...#', '.###.'],
+    '7': ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+    '8': ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+    '9': ['.###.', '#...#', '#...#', '.####', '....#', '#...#', '.###.'],
+    'A': ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+    'B': ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+    'C': ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+    'D': ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+    'E': ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+    'F': ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+    'G': ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.###.'],
+    'H': ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+    'I': ['.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+    'J': ['..###', '...#.', '...#.', '...#.', '...#.', '#..#.', '.##..'],
+    'K': ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+    'L': ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+    'M': ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+    'N': ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+    'O': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+    'P': ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+    'Q': ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
+    'R': ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+    'S': ['.###.', '#...#', '#....', '.###.', '....#', '#...#', '.###.'],
+    'T': ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+    'U': ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+    'V': ['#...#', '#...#', '#...#', '#...#', '#...#', '.#.#.', '..#..'],
+    'W': ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '##.##', '#...#'],
+    'X': ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
+    'Y': ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+    'Z': ['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
+    '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
+    '-': ['.....', '.....', '.....', '#####', '.....', '.....', '.....'],
+    ' ': ['.....', '.....', '.....', '.....', '.....', '.....', '.....'],
+  };
+
+  double _pixelTextWidth(String text, double cell) =>
+      text.length * 6 * cell - cell;
+
+  void _drawPixelText(
+    Canvas canvas,
+    String text,
+    double x,
+    double top,
+    double cell,
+    Color color, {
+    bool center = false,
+  }) {
+    final upper = text
+        .toUpperCase()
+        .replaceAll('Ž', 'Z')
+        .replaceAll('Š', 'S')
+        .replaceAll('Ć', 'C')
+        .replaceAll('Č', 'C')
+        .replaceAll('Đ', 'D');
+    final width = _pixelTextWidth(upper, cell);
+    var left = center ? x - width / 2 : x;
+    final paint = Paint()..color = color;
+    for (var i = 0; i < upper.length; i++) {
+      final rows = _glyphs[upper[i]];
+      if (rows != null) {
+        for (var r = 0; r < rows.length; r++) {
+          final row = rows[r];
+          for (var c = 0; c < row.length; c++) {
+            if (row[c] != '#') continue;
+            canvas.drawRect(
+              Rect.fromLTWH(
+                left + c * cell,
+                top + r * cell,
+                cell + 0.08,
+                cell + 0.08,
+              ),
+              paint,
+            );
+          }
+        }
+      }
+      left += 6 * cell;
+    }
+  }
+
+  static const List<String> _stageCells = [
+    '1ST',
+    '2ND',
+    '3RD',
+    '4TH',
+    '5TH',
+    'BASE',
+  ];
 
   // ---------------------------------------------------------------------------
   // Scena
@@ -202,10 +312,27 @@ class ClassicScenePainter {
     _drawFloatingTexts(canvas);
     canvas.restore();
 
+    // Gornji HUD stoji na boji neba (tamno plavoj ili crnoj) iznad igrališta.
+    final style = _terrainStyle(engine.stage.kind);
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, GameConfig.width, _hudBottom),
+      Paint()..color = style.sky,
+    );
+
+    // Crna traka donjeg HUD-a.
+    canvas.drawRect(
+      const Rect.fromLTWH(
+        0,
+        _bottomHudTop,
+        GameConfig.width,
+        GameConfig.height - _bottomHudTop,
+      ),
+      Paint()..color = _black,
+    );
+
     _drawHud(canvas);
-    _drawStageProgress(canvas);
-    _drawStageBanner(canvas);
-    _drawLowFuelWarning(canvas);
+    _drawFuelGauge(canvas);
+    _drawLives(canvas);
 
     if (engine.flash > 0) {
       canvas.drawRect(
@@ -221,12 +348,12 @@ class ClassicScenePainter {
   }
 
   Color _mapColor(Color color) {
-    if (color == AppColors.cyan) return _cyan;
+    if (color == AppColors.cyan) return _brightCyan;
     if (color == AppColors.green) return _green;
     if (color == AppColors.amber) return _yellow;
     if (color == AppColors.red) return _red;
-    if (color == AppColors.violet) return _magenta;
-    if (color == AppColors.pink) return _orange;
+    if (color == AppColors.violet) return _violet;
+    if (color == AppColors.pink) return _magenta;
     return _white;
   }
 
@@ -265,30 +392,49 @@ class ClassicScenePainter {
   }
 
   // ---------------------------------------------------------------------------
-  // Pozadina
+  // Pozadina i zvijezde
   // ---------------------------------------------------------------------------
 
   void _drawBackground(Canvas canvas) {
+    final style = _terrainStyle(engine.stage.kind);
     canvas.drawRect(
       const Rect.fromLTWH(0, 0, GameConfig.width, GameConfig.height),
-      Paint()..color = _black,
+      Paint()..color = style.sky,
     );
   }
 
+  /// Originalne zvijezde su sitni pojedinačni pikseli, uglavnom bijeli.
+  static const List<Color> _starColors = [
+    _white,
+    _white,
+    _white,
+    _cyan,
+    _white,
+    _magenta,
+    _yellow,
+    _white,
+  ];
+
   void _drawStars(Canvas canvas) {
     final paint = Paint();
-    for (final star in engine.stars) {
-      final size = switch (star.layer) {
-        0 => 1.4,
-        1 => 2.0,
-        _ => 2.8,
-      };
+    final stars = engine.stars;
+    for (var i = 0; i < stars.length; i++) {
+      final star = stars[i];
+      // Zvijezde ispod HUD-a i trake goriva ne crtamo.
+      if (star.y < _hudBottom || star.y > _bottomHudTop) continue;
+      if (i % 4 == 3) continue;
+      final color = _starColors[(i * 5 + i ~/ 7) % _starColors.length];
       final alpha = switch (star.layer) {
-        0 => 0.35,
+        0 => 0.45,
         1 => 0.65,
-        _ => 0.95,
+        _ => 0.9,
       };
-      paint.color = _white.withValues(alpha: alpha);
+      final size = switch (star.layer) {
+        0 => 1.8,
+        1 => 2.2,
+        _ => 2.6,
+      };
+      paint.color = color.withValues(alpha: alpha);
       canvas.drawRect(
         Rect.fromLTWH(star.x - size / 2, star.y - size / 2, size, size),
         paint,
@@ -300,67 +446,75 @@ class ClassicScenePainter {
   // Teren
   // ---------------------------------------------------------------------------
 
-  Color _terrainColor(StageKind kind) => switch (kind) {
-    StageKind.openA => _green,
-    StageKind.openB => _yellow,
-    StageKind.caveA => _orange,
-    StageKind.caveB => _red,
-    StageKind.baseA => _cyan,
-    StageKind.baseB => _magenta,
+  ({Color sky, Color fill, Color edge, _TerrainPattern pattern}) _terrainStyle(
+    StageKind kind,
+  ) => switch (kind) {
+    StageKind.openA => (
+      sky: _navy,
+      fill: _green,
+      edge: _redOrange,
+      pattern: _TerrainPattern.solid,
+    ),
+    StageKind.openB => (
+      sky: _black,
+      fill: _red,
+      edge: _cyan,
+      pattern: _TerrainPattern.solid,
+    ),
+    StageKind.caveA => (
+      sky: _black,
+      fill: _blue,
+      edge: _yellow,
+      pattern: _TerrainPattern.solid,
+    ),
+    StageKind.caveB => (
+      sky: _black,
+      fill: _red,
+      edge: _cyan,
+      pattern: _TerrainPattern.solid,
+    ),
+    StageKind.baseA => (
+      sky: _black,
+      fill: _black,
+      edge: _yellow,
+      pattern: _TerrainPattern.baseA,
+    ),
+    StageKind.baseB => (
+      sky: _black,
+      fill: _black,
+      edge: _silver,
+      pattern: _TerrainPattern.baseB,
+    ),
   };
 
   void _drawTerrain(Canvas canvas) {
     final stage = engine.stage;
     final scroll = engine.stageScroll;
-    final color = _terrainColor(stage.kind);
-    final edgePaint = Paint()
+    final style = _terrainStyle(stage.kind);
+    final edge = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
+      ..strokeWidth = 4
       ..strokeCap = StrokeCap.butt
       ..strokeJoin = StrokeJoin.miter
-      ..color = color;
-    final texture = Paint()..color = color.withValues(alpha: 0.4);
+      ..color = style.edge;
 
-    // Tlo: crna ispuna preko zvijezda + stepenasti rub na 4 px mreži.
-    final ground = Path()..moveTo(0, GameConfig.height);
-    for (var x = 0.0; x <= GameConfig.width + 4; x += 4) {
+    // Tlo: puna ispuna sa stepenastim rubom na 4 px mreži.
+    final ground = Path()..moveTo(-4, GameConfig.height + 4);
+    for (var x = -4.0; x <= GameConfig.width + 8; x += 4) {
       ground.lineTo(x, _snap(stage.bottomAt(scroll + x)));
     }
     ground
-      ..lineTo(GameConfig.width + 4, GameConfig.height)
+      ..lineTo(GameConfig.width + 8, GameConfig.height + 4)
       ..close();
-    canvas.drawPath(ground, Paint()..color = _black);
+    _fillTerrain(canvas, ground, style, scroll);
 
-    final groundEdge = Path()..moveTo(0, _snap(stage.bottomAt(scroll)));
-    for (var x = 4.0; x <= GameConfig.width + 4; x += 4) {
+    final groundEdge = Path()..moveTo(-4, _snap(stage.bottomAt(scroll - 4)));
+    for (var x = 0.0; x <= GameConfig.width + 4; x += 4) {
       groundEdge.lineTo(x, _snap(stage.bottomAt(scroll + x)));
     }
-    canvas.drawPath(groundEdge, edgePaint);
+    canvas.drawPath(groundEdge, edge);
 
-    final startWorld = (scroll / 32).floor() * 32.0;
-    for (var wx = startWorld; wx <= scroll + GameConfig.width + 32; wx += 32) {
-      if (wx < 0 || wx > stage.length + GameConfig.width) continue;
-      final x = wx - scroll;
-      final bottom = _snap(stage.bottomAt(wx));
-      canvas.drawRect(Rect.fromLTWH(x, bottom + 8, 4, 4), texture);
-      canvas.drawRect(Rect.fromLTWH(x - 10, bottom + 16, 4, 4), texture);
-      canvas.drawRect(Rect.fromLTWH(x + 8, bottom + 20, 4, 4), texture);
-    }
-
-    // Ploče baze: kockasti šavovi na svakih 64 jedinice.
-    if (stage.kind.isBase) {
-      final brick = Paint()..color = color.withValues(alpha: 0.5);
-      final seamStart = (scroll / 64).floor() * 64.0;
-      for (var wx = seamStart; wx <= scroll + GameConfig.width + 64; wx += 64) {
-        if (wx < 0 || wx > stage.length + GameConfig.width) continue;
-        final x = wx - scroll;
-        final y = _snap(stage.bottomAt(wx));
-        canvas.drawRect(Rect.fromLTWH(x, y + 6, 4, 12), brick);
-        canvas.drawRect(Rect.fromLTWH(x - 12, y + 12, 4, 12), brick);
-      }
-    }
-
-    // Strop špilje: crna ispuna + stepenasti rub tamo gdje strop postoji.
+    // Strop špilje: puna ispuna iznad stropa + svijetli rub.
     var hasCeiling = false;
     for (var x = 0.0; x <= GameConfig.width; x += 16) {
       if (stage.topAt(scroll + x) > 0.5) {
@@ -370,30 +524,99 @@ class ClassicScenePainter {
     }
     if (!hasCeiling) return;
 
-    final ceiling = Path()..moveTo(0, 0);
-    for (var x = 0.0; x <= GameConfig.width + 4; x += 4) {
+    final ceiling = Path()..moveTo(-4, -4);
+    for (var x = -4.0; x <= GameConfig.width + 8; x += 4) {
       ceiling.lineTo(x, _snap(stage.topAt(scroll + x)));
     }
     ceiling
-      ..lineTo(GameConfig.width + 4, 0)
+      ..lineTo(GameConfig.width + 8, -4)
       ..close();
-    canvas.drawPath(ceiling, Paint()..color = _black);
+    _fillTerrain(canvas, ceiling, style, scroll);
 
-    for (var x = 0.0; x < GameConfig.width; x += 4) {
-      final y0 = _snap(stage.topAt(scroll + x));
-      final y1 = _snap(stage.topAt(scroll + x + 4));
-      if (y0 <= 0.5 && y1 <= 0.5) continue;
-      canvas.drawLine(Offset(x, y0), Offset(x + 4, y1), edgePaint);
+    final ceilingEdge = Path();
+    var penDown = false;
+    for (var x = 0.0; x <= GameConfig.width + 4; x += 4) {
+      final y = _snap(stage.topAt(scroll + x));
+      if (y <= 0.5) {
+        penDown = false;
+        continue;
+      }
+      if (!penDown) {
+        ceilingEdge.moveTo(x, y);
+        penDown = true;
+      } else {
+        ceilingEdge.lineTo(x, y);
+      }
     }
+    canvas.drawPath(ceilingEdge, edge);
+  }
 
-    for (var wx = startWorld; wx <= scroll + GameConfig.width + 32; wx += 32) {
-      if (wx < 0 || wx > stage.length + GameConfig.width) continue;
-      final x = wx - scroll;
-      final top = _snap(stage.topAt(wx));
-      if (top < 8) continue;
-      canvas.drawRect(Rect.fromLTWH(x, top - 8, 4, 4), texture);
-      canvas.drawRect(Rect.fromLTWH(x - 10, top - 16, 4, 4), texture);
-      canvas.drawRect(Rect.fromLTWH(x + 8, top - 20, 4, 4), texture);
+  void _fillTerrain(
+    Canvas canvas,
+    Path path,
+    ({Color sky, Color fill, Color edge, _TerrainPattern pattern}) style,
+    double scroll,
+  ) {
+    canvas.save();
+    canvas.clipPath(path);
+    canvas.drawPath(path, Paint()..color = style.fill);
+    switch (style.pattern) {
+      case _TerrainPattern.solid:
+        break;
+      case _TerrainPattern.baseA:
+        _drawBaseAPattern(canvas, scroll);
+      case _TerrainPattern.baseB:
+        _drawBaseBPattern(canvas, scroll);
+    }
+    canvas.restore();
+  }
+
+  /// Ciglene kolone baze prije završne baze: crveno-ljubičaste cigle sa
+  /// žutim okomitim trakama.
+  void _drawBaseAPattern(Canvas canvas, double scroll) {
+    const module = 44.0;
+    const rows = 16.0;
+    final yellow = Paint()..color = _yellow;
+    final red = Paint()..color = _red;
+    final violet = Paint()..color = _violet;
+    final first = (scroll / module).floor() - 1;
+    final last = ((scroll + GameConfig.width) / module).ceil() + 1;
+    for (var col = first; col <= last; col++) {
+      final x = col * module - scroll;
+      canvas.drawRect(Rect.fromLTWH(x, 0, 4, GameConfig.height), yellow);
+      canvas.drawRect(Rect.fromLTWH(x + 22, 0, 4, GameConfig.height), yellow);
+      final redOffset = col.isEven ? 0.0 : 8.0;
+      final violetOffset = col.isEven ? 8.0 : 0.0;
+      for (var y = -rows; y < GameConfig.height + rows; y += rows) {
+        canvas.drawRect(Rect.fromLTWH(x + 6, y + redOffset, 14, 11), red);
+        canvas.drawRect(
+          Rect.fromLTWH(x + 28, y + violetOffset, 12, 11),
+          violet,
+        );
+      }
+    }
+  }
+
+  /// Završna baza: crvene cigle sa srebrnim mortom i cijan panelima.
+  void _drawBaseBPattern(Canvas canvas, double scroll) {
+    const module = 48.0;
+    const rows = 16.0;
+    final silver = Paint()..color = _silver;
+    final red = Paint()..color = _darkRed;
+    final cyan = Paint()..color = _cyan;
+    final first = (scroll / module).floor() - 1;
+    final last = ((scroll + GameConfig.width) / module).ceil() + 1;
+    for (var col = first; col <= last; col++) {
+      final x = col * module - scroll;
+      canvas.drawRect(Rect.fromLTWH(x, 0, 24, GameConfig.height), silver);
+      canvas.drawRect(Rect.fromLTWH(x + 24, 0, 24, GameConfig.height), silver);
+      for (var y = -rows; y < GameConfig.height + rows; y += rows) {
+        canvas.drawRect(Rect.fromLTWH(x + 4, y, 16, 12), cyan);
+      }
+      final offset = col.isEven ? 0.0 : 8.0;
+      for (var y = -rows; y < GameConfig.height + rows; y += rows) {
+        canvas.drawRect(Rect.fromLTWH(x + 26, y + offset, 20, 12), red);
+      }
     }
   }
 
@@ -401,12 +624,17 @@ class ClassicScenePainter {
   // Kopneni ciljevi
   // ---------------------------------------------------------------------------
 
+  Map<String, Color> _fuelPalette(StageKind kind) => switch (kind) {
+    StageKind.openA || StageKind.baseA => _fuelPinkPalette,
+    _ => _fuelTechPalette,
+  };
+
   void _drawGroundTargets(Canvas canvas) {
     final scroll = engine.stageScroll;
     for (final target in engine.groundTargets) {
       if (!target.alive) continue;
       final cx = target.worldX - scroll;
-      if (cx < -80 || cx > GameConfig.width + 80) continue;
+      if (cx < -90 || cx > GameConfig.width + 90) continue;
       final flash = target.hitFlash > 0;
       switch (target.kind) {
         case GroundTargetKind.fuel:
@@ -420,46 +648,42 @@ class ClassicScenePainter {
   }
 
   void _drawFuelTank(Canvas canvas, double cx, double groundY, bool flash) {
-    const pixel = 4.2;
+    const pixel = 3.2;
     final width = _fuelSprite.first.length * pixel;
     final height = _fuelSprite.length * pixel;
     _drawSprite(
       canvas,
       _fuelSprite,
-      _fuelPalette,
+      _fuelPalette(engine.stage.kind),
       cx - width / 2,
-      groundY - height + 1,
+      groundY - height + 4,
       pixel,
       flash: flash,
     );
   }
 
   void _drawTurret(Canvas canvas, double cx, double groundY, bool flash) {
-    const pixel = 4.0;
+    const pixel = 3.2;
     final width = _turretSprite.first.length * pixel;
     final height = _turretSprite.length * pixel;
-    final top = groundY - height + 1;
+    final top = groundY - height + 3;
 
-    // Cijev cilja brod (crta se prije kupole da je kupola prekrije).
+    // Cijev cilja brod.
     final pivot = Offset(cx, top + 2.5 * pixel);
     final angle = math.atan2(engine.shipY - pivot.dy, engine.shipX - pivot.dx);
-    final tip = pivot + Offset(math.cos(angle), math.sin(angle)) * 27;
-    canvas.drawLine(
-      pivot,
-      tip,
-      Paint()
-        ..color = flash ? _white : _red
-        ..strokeWidth = 4
-        ..strokeCap = StrokeCap.butt,
-    );
-    canvas.drawLine(
-      pivot,
-      tip,
-      Paint()
-        ..color = _white
-        ..strokeWidth = 1.2
-        ..strokeCap = StrokeCap.butt,
-    );
+    final dir = Offset(math.cos(angle), math.sin(angle));
+    final norm = Offset(-dir.dy, dir.dx);
+    for (var d = 0.0; d < 26; d += 3.5) {
+      final p = pivot + dir * d;
+      final color = d >= 20 ? _white : _red;
+      for (final side in const [-1.0, 1.0]) {
+        final q = p + norm * side * 1.6;
+        canvas.drawRect(
+          Rect.fromLTWH(q.dx - 2, q.dy - 2, 4, 4),
+          Paint()..color = flash ? _white : color,
+        );
+      }
+    }
 
     _drawSprite(
       canvas,
@@ -487,13 +711,13 @@ class ClassicScenePainter {
 
     // Plamen motora ispod rakete (alternira svaki drugi frame).
     final flameTick = ((engine.time * 22).floor() % 2) == 0;
-    final flameHeight = flameTick ? 8.0 : 4.0;
+    final flameHeight = flameTick ? 10.0 : 5.0;
     canvas.drawRect(
-      Rect.fromLTWH(cx - 8, bottom, 6, flameHeight),
+      Rect.fromLTWH(cx - 9, bottom, 7, flameHeight),
       Paint()..color = _yellow,
     );
     canvas.drawRect(
-      Rect.fromLTWH(cx + 2, bottom, 6, flameHeight),
+      Rect.fromLTWH(cx + 2, bottom, 7, flameHeight),
       Paint()..color = _orange,
     );
 
@@ -507,13 +731,13 @@ class ClassicScenePainter {
       flash: flash,
     );
 
-    // Platforma (stepenasta baza).
+    // Platforma (crveno-bijela baza na tlu).
     canvas.drawRect(
-      Rect.fromLTWH(cx - 24, groundY - 12, 48, 6),
+      Rect.fromLTWH(cx - 26, groundY - 12, 52, 6),
       Paint()..color = _red,
     );
     canvas.drawRect(
-      Rect.fromLTWH(cx - 34, groundY - 6, 68, 6),
+      Rect.fromLTWH(cx - 36, groundY - 6, 72, 6),
       Paint()..color = _white,
     );
 
@@ -538,8 +762,8 @@ class ClassicScenePainter {
         rect,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2
-          ..color = _white.withValues(alpha: on ? 1.0 : 0.35),
+          ..strokeWidth = 1.4
+          ..color = _white.withValues(alpha: on ? 1.0 : 0.4),
       );
     }
   }
@@ -557,45 +781,28 @@ class ClassicScenePainter {
         case AirEnemyKind.missile:
           _drawMissile(canvas, enemy, flash);
         case AirEnemyKind.fireball:
-          _drawFireball(canvas, enemy, flash);
+          _drawMeteor(canvas, enemy, flash);
       }
     }
   }
 
   void _drawSaucer(Canvas canvas, AirEnemy enemy, bool flash) {
-    const pixel = 3.4;
+    const pixel = 3.2;
     final width = _saucerSprite.first.length * pixel;
     final height = _saucerSprite.length * pixel;
-    final left = enemy.x - width / 2;
-    final top = enemy.y - height / 2;
     _drawSprite(
       canvas,
       _saucerSprite,
       _saucerPalette,
-      left,
-      top,
+      enemy.x - width / 2,
+      enemy.y - height / 2,
       pixel,
       flash: flash,
     );
-    if (flash) return;
-    // Treperava svjetla na rubu tanjura.
-    for (var i = -1; i <= 1; i++) {
-      final on = ((engine.time * 6 + i).floor()).isEven;
-      final col = 1 + (i + 1) * 4;
-      canvas.drawRect(
-        Rect.fromLTWH(
-          left + col * pixel,
-          top + 4 * pixel,
-          pixel + 0.08,
-          pixel + 0.08,
-        ),
-        Paint()..color = on ? _yellow : _red,
-      );
-    }
   }
 
   void _drawMissile(Canvas canvas, AirEnemy enemy, bool flash) {
-    const pixel = 2.4;
+    const pixel = 2.8;
     final width = _missileSprite.first.length * pixel;
     final height = _missileSprite.length * pixel;
     final angle = enemy.vx == 0 && enemy.vy == 0
@@ -634,21 +841,22 @@ class ClassicScenePainter {
     canvas.restore();
   }
 
-  void _drawFireball(Canvas canvas, AirEnemy enemy, bool flash) {
-    const pixel = 4.4;
-    final flicker = 0.85 + 0.15 * math.sin(engine.time * 22 + enemy.age * 7);
-    final cell = pixel * flicker;
-    final width = _fireballSprite.first.length * cell;
-    final height = _fireballSprite.length * cell;
+  void _drawMeteor(Canvas canvas, AirEnemy enemy, bool flash) {
+    const pixel = 3.0;
+    final size = _meteorSprite.length * pixel;
+    canvas.save();
+    canvas.translate(enemy.x, enemy.y);
+    canvas.rotate(enemy.age * 2.4);
     _drawSprite(
       canvas,
-      _fireballSprite,
-      _fireballPalette,
-      enemy.x - width / 2,
-      enemy.y - height / 2,
-      cell,
+      _meteorSprite,
+      _meteorPalette,
+      -size / 2,
+      -size / 2,
+      pixel,
       flash: flash,
     );
+    canvas.restore();
   }
 
   // ---------------------------------------------------------------------------
@@ -656,15 +864,14 @@ class ClassicScenePainter {
   // ---------------------------------------------------------------------------
 
   void _drawLasers(Canvas canvas) {
+    final cyan = Paint()..color = _brightCyan;
+    final yellow = Paint()..color = _yellow;
+    final white = Paint()..color = _white;
     for (final laser in engine.lasers) {
-      canvas.drawRect(
-        Rect.fromLTWH(laser.x - 26, laser.y - 2.5, 26, 5),
-        Paint()..color = _yellow,
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(laser.x - 22, laser.y - 1, 22, 2),
-        Paint()..color = _white,
-      );
+      // Kratki kockasti mlaz: žuti rep, cijan sredina, bijeli vrh.
+      canvas.drawRect(Rect.fromLTWH(laser.x - 22, laser.y - 2, 22, 4), yellow);
+      canvas.drawRect(Rect.fromLTWH(laser.x - 14, laser.y - 3, 14, 6), cyan);
+      canvas.drawRect(Rect.fromLTWH(laser.x - 5, laser.y - 3, 5, 6), white);
     }
   }
 
@@ -674,25 +881,29 @@ class ClassicScenePainter {
       final y = bomb.y;
       // Kockasti trag iza bombe.
       canvas.drawRect(
-        Rect.fromLTWH(x + 6, y - 18, 3, 3),
+        Rect.fromLTWH(x + 6, y - 18, 4, 4),
         Paint()..color = _orange,
       );
       canvas.drawRect(
-        Rect.fromLTWH(x + 8, y - 26, 2.4, 2.4),
-        Paint()..color = _orange.withValues(alpha: 0.7),
+        Rect.fromLTWH(x + 8, y - 26, 3, 3),
+        Paint()..color = _yellow,
       );
       // Tijelo bombe.
       canvas.drawRect(
-        Rect.fromLTWH(x - 6, y - 6, 12, 12),
+        Rect.fromLTWH(x - 8, y - 4, 16, 8),
+        Paint()..color = _red,
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(x - 4, y - 8, 8, 16),
+        Paint()..color = _red,
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(x - 4, y - 4, 8, 8),
         Paint()..color = _yellow,
       );
       canvas.drawRect(
-        Rect.fromLTWH(x - 6, y - 6, 4, 4),
+        Rect.fromLTWH(x - 2, y - 4, 4, 4),
         Paint()..color = _white,
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(x + 2, y + 2, 4, 4),
-        Paint()..color = _orange,
       );
     }
   }
@@ -703,59 +914,33 @@ class ClassicScenePainter {
     final y = engine.shipY;
     final blinking =
         engine.invulnerable > 0 && (engine.time * 12).floor().isEven;
+    if (blinking) return;
 
-    const pixel = 4.0;
+    const pixel = 2.6;
     final width = _shipSprite.first.length * pixel;
     final height = _shipSprite.length * pixel;
     final left = x - width / 2;
     final top = y - height / 2;
 
-    if (!blinking) {
-      // Kockasti plamen motora iza krme.
-      final tick = ((engine.time * 26).floor() % 3);
-      final length = 2 + tick;
-      for (var i = 0; i < length; i++) {
-        final color = i == length - 1 ? _orange : _yellow;
-        final h = i == 0 ? 12.0 : (i == length - 1 ? 4.0 : 8.0);
-        canvas.drawRect(
-          Rect.fromLTWH(left - (i + 1) * pixel, y - h / 2, pixel, h),
-          Paint()..color = color,
-        );
-      }
-      _drawSprite(canvas, _shipSprite, _shipPalette, left, top, pixel);
+    // Kockasti plamen motora iza krme (crveno-žuto-narančasti jezičci).
+    final tick = (engine.time * 26).floor() % 3;
+    final length = 4 + tick;
+    for (var i = 0; i < length; i++) {
+      final color = i == length - 1 ? _red : (i == 0 ? _yellow : _orange);
+      final h = i == 0 ? 8.0 : (i == length - 1 ? 4.0 : 6.0);
+      canvas.drawRect(
+        Rect.fromLTWH(left - (i + 1) * pixel, y - h / 2, pixel, h),
+        Paint()..color = color,
+      );
     }
-
-    // Štit nakon oživljavanja: uglati okvir oko broda.
-    if (engine.invulnerable > 0) {
-      final pulse = 0.55 + 0.45 * math.sin(engine.time * 9);
-      final alpha = (blinking ? 0.45 : 0.9) * (0.45 + 0.55 * pulse);
-      final paint = Paint()
-        ..color = _cyan.withValues(alpha: alpha)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.square;
-      const r = 32.0;
-      const s = 10.0;
-      final l = x - r;
-      final t = y - r;
-      final rt = x + r;
-      final b = y + r;
-      canvas.drawLine(Offset(l, t + s), Offset(l, t), paint);
-      canvas.drawLine(Offset(l, t), Offset(l + s, t), paint);
-      canvas.drawLine(Offset(rt - s, t), Offset(rt, t), paint);
-      canvas.drawLine(Offset(rt, t), Offset(rt, t + s), paint);
-      canvas.drawLine(Offset(l, b - s), Offset(l, b), paint);
-      canvas.drawLine(Offset(l, b), Offset(l + s, b), paint);
-      canvas.drawLine(Offset(rt - s, b), Offset(rt, b), paint);
-      canvas.drawLine(Offset(rt, b), Offset(rt, b - s), paint);
-    }
+    _drawSprite(canvas, _shipSprite, _shipPalette, left, top, pixel);
   }
 
   void _drawParticles(Canvas canvas) {
     final paint = Paint();
     for (final particle in engine.particles) {
       final alpha = (particle.life / particle.maxLife).clamp(0.0, 1.0);
-      final size = math.max(2.0, particle.size * 2.0 * (0.4 + alpha * 0.6));
+      final size = math.max(3.0, particle.size * 2.0 * (0.4 + alpha * 0.6));
       paint.color = _mapColor(particle.color).withValues(alpha: alpha);
       canvas.drawRect(
         Rect.fromLTWH(particle.x - size / 2, particle.y - size / 2, size, size),
@@ -767,268 +952,192 @@ class ClassicScenePainter {
   void _drawFloatingTexts(Canvas canvas) {
     for (final text in engine.floatingTexts) {
       final alpha = (text.life / text.maxLife).clamp(0.0, 1.0);
-      final style = TextStyle(
-        fontFamily: 'Orbitron',
-        fontSize: 14,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.0,
-        color: _mapColor(text.color).withValues(alpha: alpha),
+      _drawPixelText(
+        canvas,
+        text.text,
+        text.x,
+        text.y,
+        2.2,
+        _mapColor(text.color).withValues(alpha: alpha),
+        center: true,
       );
-      _paintCenteredAt(canvas, text.text, text.x, text.y, style);
     }
   }
 
   // ---------------------------------------------------------------------------
-  // HUD
+  // HUD (originalni raspored)
   // ---------------------------------------------------------------------------
 
+  static const double _hudBottom = 80;
+  static const double _bottomHudTop = 496;
+  static const double _cellLeft = 60;
+  static const double _cellWidth = 140;
+  static const double _tableTop = 48;
+  static const double _tableHeader = 16;
+  static const double _tableBlock = 12;
+
   void _drawHud(Canvas canvas) {
-    const hudRect = Rect.fromLTWH(0, 0, GameConfig.width, GameConfig.hudHeight);
-    canvas.drawRect(hudRect, Paint()..color = _black);
-    canvas.drawRect(
-      const Rect.fromLTWH(0, GameConfig.hudHeight, GameConfig.width, 1.5),
-      Paint()..color = _green.withValues(alpha: 0.55),
+    // 1UP + rezultat (lijevo).
+    _drawPixelText(canvas, '1UP', 64, 5, 2.1, _white);
+    _drawPixelText(canvas, engine.score.toString(), 64, 22, 3.0, _yellow);
+
+    // HIGH SCORE + rekord (sredina).
+    _drawPixelText(
+      canvas,
+      'HIGH SCORE',
+      GameConfig.width / 2,
+      5,
+      2.1,
+      _white,
+      center: true,
+    );
+    _drawPixelText(
+      canvas,
+      math.max(engine.highScore, engine.score).toString(),
+      GameConfig.width / 2,
+      22,
+      3.0,
+      _yellow,
+      center: true,
     );
 
-    // Lijevo: rezultat i rekord.
-    _paintText(canvas, 'REZULTAT', const Offset(22, 3), _labelStyle);
-    _paintText(
-      canvas,
-      engine.score.toString().padLeft(6, '0'),
-      const Offset(20, 15),
-      _scoreStyle,
-    );
-    _paintText(
-      canvas,
-      'REKORD ${engine.highScore.toString().padLeft(6, '0')}',
-      const Offset(176, 27),
-      _smallStyle.copyWith(color: _yellow),
-    );
-
-    // Sredina: faza i krug.
-    _paintCentered(
-      canvas,
-      'FAZA ${engine.stageIndex + 1}/${StageGenerator.stageCount}  ·  '
-      'KRUG ${engine.loop}',
-      3,
-      _stageStyle,
-    );
-    _paintCentered(
-      canvas,
-      engine.stageTitle,
-      23,
-      _stageTitleStyle.copyWith(color: _white.withValues(alpha: 0.78)),
-    );
-
-    // Desno: gorivo (desni rub je odmaknut od tipke za pauzu).
-    const fuelLeft = 612.0;
-    const fuelWidth = 116.0;
-    const rightEdge = GameConfig.width - 68;
-
-    final fuelRatio = (engine.fuel / GameConfig.maxFuel).clamp(0.0, 1.0);
-    final low = fuelRatio <= 0.22;
-    final blinkOn = (engine.time * 7).floor().isEven;
-    final fuelColor = fuelRatio <= 0.22
-        ? (blinkOn ? _red : _red.withValues(alpha: 0.4))
-        : (fuelRatio <= 0.5 ? _yellow : _green);
-
-    _paintText(
-      canvas,
-      'GORIVO',
-      const Offset(fuelLeft, 3),
-      low ? _labelStyle.copyWith(color: _red) : _labelStyle,
-    );
-    _paintRight(
-      canvas,
-      '${(fuelRatio * 100).round()}%',
-      fuelLeft + fuelWidth,
-      3,
-      _smallStyle,
-    );
-    const barRect = Rect.fromLTWH(fuelLeft, 23, fuelWidth, 11);
-    canvas.drawRect(barRect, Paint()..color = _black);
-    if (fuelRatio > 0) {
-      final fillWidth = math.max(3.0, (fuelWidth - 5) * fuelRatio);
+    // Tablica faza: 1ST 2ND 3RD 4TH 5TH BASE.
+    final border = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = _yellow;
+    for (var i = 0; i < _stageCells.length; i++) {
+      final left = _cellLeft + i * _cellWidth;
+      final headerRect = Rect.fromLTWH(
+        left,
+        _tableTop,
+        _cellWidth,
+        _tableHeader,
+      );
+      final blockRect = Rect.fromLTWH(
+        left,
+        _tableTop + _tableHeader,
+        _cellWidth,
+        _tableBlock,
+      );
+      // Odrađene faze su crvene, preostale ljubičaste.
+      final reached = i <= engine.stageIndex;
       canvas.drawRect(
-        Rect.fromLTWH(fuelLeft + 2.5, 25.5, fillWidth, 6),
-        Paint()..color = fuelColor,
+        blockRect.deflate(2),
+        Paint()..color = reached ? _red : _violet,
+      );
+      canvas.drawRect(headerRect, border);
+      canvas.drawRect(blockRect, border);
+      const cell = 2.0;
+      _drawPixelText(
+        canvas,
+        _stageCells[i],
+        headerRect.center.dx,
+        headerRect.center.dy - (7 * cell) / 2,
+        cell,
+        _red,
+        center: true,
       );
     }
+  }
+
+  void _drawFuelGauge(Canvas canvas) {
+    const left = 270.0;
+    const top = 509.0;
+    const width = 610.0;
+    const height = 13.0;
+    final ratio = (engine.fuel / GameConfig.maxFuel).clamp(0.0, 1.0);
+    final low = ratio <= 0.22;
+    final blink = (engine.time * 6).floor().isEven;
+
+    // Prazan dio trake je plav, puni dio su žuto-narančaste pruge.
     canvas.drawRect(
-      barRect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..color = fuelColor,
+      const Rect.fromLTWH(left, top, width, height),
+      Paint()..color = low && blink ? _red : _blue,
+    );
+    final fillWidth = width * ratio;
+    final yellowPaint = Paint()..color = _yellow;
+    final orangePaint = Paint()..color = _orange;
+    var x = 0.0;
+    var stripe = 0;
+    while (x < fillWidth) {
+      final w = math.min(3.0, fillWidth - x);
+      canvas.drawRect(
+        Rect.fromLTWH(left + x, top, w, height),
+        stripe.isEven ? yellowPaint : orangePaint,
+      );
+      x += 3;
+      stripe++;
+    }
+
+    // Kao u originalu, nisko gorivo mijenja natpis FUEL u OIL.
+    _drawPixelText(
+      canvas,
+      low ? 'OIL' : 'FUEL',
+      64,
+      506,
+      2.7,
+      low && blink ? _red : _yellow,
     );
 
-    // Životi: mali brodovi.
-    _paintRight(canvas, 'ŽIVOTI', rightEdge, 3, _labelStyle);
-    final shown = math.min(5, engine.lives);
-    const miniPixel = 1.4;
-    final miniWidth = _shipSprite.first.length * miniPixel;
-    final miniHeight = _shipSprite.length * miniPixel;
+    // Zastavica nakon uništene glavne rakete (original: zastavica misije).
+    if (engine.rocketDestroyed) {
+      const poleX = 902.0;
+      const poleTop = 502.0;
+      const poleBottom = 532.0;
+      canvas.drawRect(
+        const Rect.fromLTWH(poleX, poleTop, 3, poleBottom - poleTop),
+        Paint()..color = _white,
+      );
+      canvas.drawRect(
+        const Rect.fromLTWH(poleX + 3, poleTop + 2, 18, 10),
+        Paint()..color = _red,
+      );
+      canvas.drawRect(
+        const Rect.fromLTWH(poleX + 3, poleTop + 2, 9, 5),
+        Paint()..color = _cyan,
+      );
+      canvas.drawRect(
+        const Rect.fromLTWH(poleX + 12, poleTop + 7, 9, 5),
+        Paint()..color = _white,
+      );
+      canvas.drawRect(
+        const Rect.fromLTWH(poleX + 9, poleTop + 5, 3, 3),
+        Paint()..color = _yellow,
+      );
+    }
+  }
+
+  void _drawLives(Canvas canvas) {
+    const pixel = 1.3;
+    final height = _shipSprite.length * pixel;
+    final shown = math.min(6, engine.lives);
     for (var i = 0; i < shown; i++) {
-      final cx = rightEdge - 8 - i * 24.0;
       _drawSprite(
         canvas,
         _shipSprite,
         _shipPalette,
-        cx - miniWidth / 2,
-        28 - miniHeight / 2 + 1,
-        miniPixel,
+        64 + i * 25.0,
+        GameConfig.height - height - 2,
+        pixel,
       );
     }
-    if (engine.lives > 5) {
-      _paintRight(
+    if (engine.lives > 6) {
+      _drawPixelText(
         canvas,
-        '+${engine.lives - 5}',
-        rightEdge - 5 * 24.0 - 2,
-        21,
-        _smallStyle.copyWith(color: _yellow),
+        '+${engine.lives - 6}',
+        64 + 6 * 25.0,
+        525,
+        1.8,
+        _yellow,
       );
     }
-  }
-
-  void _drawStageProgress(Canvas canvas) {
-    final progress = engine.stageProgress;
-    const baseY = GameConfig.height - 4.0;
-    canvas.drawRect(
-      const Rect.fromLTWH(0, baseY, GameConfig.width, 4),
-      Paint()..color = _black.withValues(alpha: 0.6),
-    );
-    if (progress <= 0) return;
-    canvas.drawRect(
-      Rect.fromLTWH(0, baseY, GameConfig.width * progress, 4),
-      Paint()..color = _yellow,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(GameConfig.width * progress - 2, baseY, 4, 4),
-      Paint()..color = _white,
-    );
-  }
-
-  void _drawStageBanner(Canvas canvas) {
-    final alpha = engine.stageBannerAlpha.clamp(0.0, 1.0);
-    if (alpha <= 0) return;
-
-    _paintCentered(
-      canvas,
-      'FAZA ${engine.stageIndex + 1}/${StageGenerator.stageCount}',
-      GameConfig.height * 0.32,
-      TextStyle(
-        fontFamily: 'Orbitron',
-        fontSize: 46,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 7,
-        color: _yellow.withValues(alpha: alpha),
-      ),
-    );
-    _paintCentered(
-      canvas,
-      engine.stageTitle,
-      GameConfig.height * 0.32 + 62,
-      TextStyle(
-        fontFamily: 'Orbitron',
-        fontSize: 17,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 6,
-        color: _white.withValues(alpha: alpha * 0.92),
-      ),
-    );
-    if (engine.loop > 1) {
-      _paintCentered(
-        canvas,
-        'KRUG ${engine.loop}',
-        GameConfig.height * 0.32 + 94,
-        TextStyle(
-          fontFamily: 'Orbitron',
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 5,
-          color: _green.withValues(alpha: alpha),
-        ),
-      );
-    }
-  }
-
-  void _drawLowFuelWarning(Canvas canvas) {
-    if (!engine.lowFuel || !engine.playerAlive) return;
-    if (engine.phase != GamePhase.playing) return;
-    final pulse = 0.5 + 0.5 * math.sin(engine.time * 10);
-    final alpha = 0.45 + 0.55 * pulse;
-    _paintCentered(
-      canvas,
-      'NISKO GORIVO',
-      GameConfig.height - 74,
-      TextStyle(
-        fontFamily: 'Orbitron',
-        fontSize: 16,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 5,
-        color: _red.withValues(alpha: alpha),
-      ),
-    );
   }
 
   void _drawScanlines(Canvas canvas) {
-    final paint = Paint()..color = _black.withValues(alpha: 0.2);
-    for (var y = 0.0; y < GameConfig.height; y += 3) {
+    final paint = Paint()..color = _black.withValues(alpha: 0.10);
+    for (var y = 0.0; y < GameConfig.height; y += 4) {
       canvas.drawRect(Rect.fromLTWH(0, y, GameConfig.width, 1), paint);
     }
-  }
-
-  // ---------------------------------------------------------------------------
-  // Pomoćne metode za tekst
-  // ---------------------------------------------------------------------------
-
-  void _paintText(
-    Canvas canvas,
-    String text,
-    Offset position,
-    TextStyle style,
-  ) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    painter.paint(canvas, position);
-  }
-
-  void _paintRight(
-    Canvas canvas,
-    String text,
-    double right,
-    double top,
-    TextStyle style,
-  ) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    painter.paint(canvas, Offset(right - painter.width, top));
-  }
-
-  void _paintCentered(Canvas canvas, String text, double top, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-      textAlign: TextAlign.center,
-    )..layout(minWidth: GameConfig.width, maxWidth: GameConfig.width);
-    painter.paint(canvas, Offset(0, top));
-  }
-
-  void _paintCenteredAt(
-    Canvas canvas,
-    String text,
-    double centerX,
-    double top,
-    TextStyle style,
-  ) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    painter.paint(canvas, Offset(centerX - painter.width / 2, top));
   }
 }

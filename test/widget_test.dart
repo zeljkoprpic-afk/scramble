@@ -122,7 +122,7 @@ void main() {
       expect(find.text('Klasični izgled'), findsOneWidget);
       expect(controller.haptics, isTrue);
       expect(controller.reducedEffects, isFalse);
-      expect(controller.classicLook, isFalse);
+      expect(controller.classicLook, isTrue);
 
       await tester.tap(find.byType(Switch).at(1));
       await tester.pump();
@@ -135,7 +135,7 @@ void main() {
 
       await tester.tap(find.byType(Switch).at(3));
       await tester.pump();
-      expect(controller.classicLook, isTrue);
+      expect(controller.classicLook, isFalse);
     },
   );
 

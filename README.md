@@ -70,10 +70,14 @@ npx wrangler@4 pages deploy build/web --project-name scramble --branch main
 
 ## Izgled
 
-Igra ima dva vizualna stila: zadani **neon** (svemirska pozadina, gradijenti i
-sjaj) i **klasični** arkadni izgled (piksel grafika na crnoj pozadini s CRT
-linijama i ograničenom paletom). Stil se uključuje u **Postavkama** prekidačem
-„Klasični izgled”.
+Igra ima dva vizualna stila. **Zadani** je **klasični** izgled približen
+originalnom Scrambleu (1981.): tamno plavo nebo u otvorenim fazama, zasićeni
+obojani teren sa svijetlim nazubljenim rubom, ciglene kolone u bazama, šarene
+piksel zvijezde, krupni piksel sprajtovi te originalni HUD (`1UP`,
+`HIGH SCORE`, tablica `1ST`–`BASE`, `FUEL`/`OIL` traka s prugama i mali
+brodovi za živote) uz CRT linije. Drugi je **neonski** (svemirska pozadina,
+gradijenti i sjaj). Izbornik, postavke i pauza ostaju neonski. U
+**Postavkama** prekidač „Klasični izgled” uključuje/isključuje klasični stil.
 
 ## Zvuk
 

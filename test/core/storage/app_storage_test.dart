@@ -210,14 +210,14 @@ void main() {
     expect(defaults.sound, isTrue);
     expect(defaults.haptics, isTrue);
     expect(defaults.reducedEffects, isFalse);
-    expect(defaults.classicLook, isFalse);
+    expect(defaults.classicLook, isTrue);
 
     await storage.saveSettings(
       const AppSettings(
         sound: false,
         haptics: false,
         reducedEffects: true,
-        classicLook: true,
+        classicLook: false,
       ),
     );
 
@@ -225,7 +225,7 @@ void main() {
     expect(reloaded.sound, isFalse);
     expect(reloaded.haptics, isFalse);
     expect(reloaded.reducedEffects, isTrue);
-    expect(reloaded.classicLook, isTrue);
+    expect(reloaded.classicLook, isFalse);
   });
 
   test('neispravne postavke vraćaju zadane vrijednosti', () async {
@@ -236,6 +236,6 @@ void main() {
     expect(settings.sound, isTrue);
     expect(settings.haptics, isTrue);
     expect(settings.reducedEffects, isFalse);
-    expect(settings.classicLook, isFalse);
+    expect(settings.classicLook, isTrue);
   });
 }
