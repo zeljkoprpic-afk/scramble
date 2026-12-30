@@ -45,6 +45,9 @@ class GameEngine extends ChangeNotifier {
   double fuel = GameConfig.maxFuel;
   bool rocketDestroyed = false;
 
+  /// Glavna raketa je uništena barem jednom u ovoj igri (zastavica na HUD-u).
+  bool missionCompleted = false;
+
   // Brod
   double shipX = GameConfig.shipStartX;
   double shipY = GameConfig.shipStartY;
@@ -137,6 +140,7 @@ class GameEngine extends ChangeNotifier {
     flash = 0;
     newRecord = false;
     rocketDestroyed = false;
+    missionCompleted = false;
     _nextExtraLife = GameConfig.extraLifeEvery;
     _fireCooldown = 0;
     _bombCooldown = 0;
@@ -754,6 +758,7 @@ class GameEngine extends ChangeNotifier {
         onExplosion?.call();
       case GroundTargetKind.rocket:
         rocketDestroyed = true;
+        missionCompleted = true;
         flash = 1;
         shake = 1;
         _spawnExplosion(
