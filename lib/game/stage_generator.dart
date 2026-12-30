@@ -161,10 +161,44 @@ class StageGenerator {
         floor = 478 + (floor - 478) * open;
         return (top: ceil, bottom: floor);
       case StageKind.baseA:
-        return (top: 0, bottom: 468 + 6 * sin(x * 0.008 + p1));
+        return (
+          top: 0,
+          bottom: _baseColumnBottom(x, length, 48, 236, p1, p2, 1),
+        );
       case StageKind.baseB:
-        return (top: 0, bottom: 474 + 4 * sin(x * 0.006 + p1));
+        return (
+          top: 0,
+          bottom: _baseColumnBottom(x, length, 48, 250, p1, p2, 2),
+        );
     }
+  }
+
+  /// Stepenaste kolone baze (skyline): visina je konstantna unutar svake
+  /// kolone širine [module], pa teren izgleda kao originalne ciglene kule.
+  double _baseColumnBottom(
+    double x,
+    double length,
+    double module,
+    double minBottom,
+    double p1,
+    double p2,
+    int variant,
+  ) {
+    // Završna raketa u posljednjoj bazi stoji na niskom postolju.
+    if (variant == 2 && x > length - 260) return 462 + 4 * sin(x * 0.006 + p1);
+    final col = (x / module).floor();
+    final raw =
+        sin((col + variant) * 12.9898 + p1 * 31.7 + p2 * 7.3) * 43758.5453;
+    final frac = raw - raw.floor();
+    final level = (frac * 5).floor().clamp(0, 4).toDouble();
+    final column = (minBottom + level * 36 + 4 * sin(col * 0.9 + p1)).clamp(
+      minBottom,
+      478.0,
+    );
+    // Ulaz u bazu: kolone postupno rastu iz niskog tla da brod ne naleti odmah.
+    final t = (x / 700.0).clamp(0.0, 1.0);
+    final ramp = t * t * (3 - 2 * t);
+    return 470 + (column - 470) * ramp;
   }
 
   /// 0 na rubu faze, 1 u unutrašnjosti (glatki prijelaz ulaza/izlaza špilje).

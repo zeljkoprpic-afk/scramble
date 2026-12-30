@@ -80,6 +80,10 @@ void main() {
         expect(stage.topAt(stage.length), closeTo(0, 0.05));
         expect(maxTop, greaterThan(30));
         expect(minGap, greaterThanOrEqualTo(200));
+      } else if (kind.isBase) {
+        // Baze imaju visoke ciglene kolone (skyline).
+        expect(maxTop, 0);
+        expect(minGap, greaterThanOrEqualTo(200));
       } else {
         expect(maxTop, 0);
         expect(minGap, greaterThanOrEqualTo(360));
