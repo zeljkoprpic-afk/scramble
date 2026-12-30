@@ -4,17 +4,27 @@ class AppSettings {
     this.sound = true,
     this.haptics = true,
     this.reducedEffects = false,
+    this.classicLook = false,
   });
 
   final bool sound;
   final bool haptics;
   final bool reducedEffects;
 
-  AppSettings copyWith({bool? sound, bool? haptics, bool? reducedEffects}) {
+  /// Klasični arkadni izgled igre (piksel grafika na crnoj pozadini).
+  final bool classicLook;
+
+  AppSettings copyWith({
+    bool? sound,
+    bool? haptics,
+    bool? reducedEffects,
+    bool? classicLook,
+  }) {
     return AppSettings(
       sound: sound ?? this.sound,
       haptics: haptics ?? this.haptics,
       reducedEffects: reducedEffects ?? this.reducedEffects,
+      classicLook: classicLook ?? this.classicLook,
     );
   }
 
@@ -22,11 +32,13 @@ class AppSettings {
     'sound': sound,
     'haptics': haptics,
     'reducedEffects': reducedEffects,
+    'classicLook': classicLook,
   };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) => AppSettings(
     sound: json['sound'] as bool? ?? true,
     haptics: json['haptics'] as bool? ?? true,
     reducedEffects: json['reducedEffects'] as bool? ?? false,
+    classicLook: json['classicLook'] as bool? ?? false,
   );
 }

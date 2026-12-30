@@ -108,26 +108,47 @@ void main() {
     expect(find.text('JOŠ NEMA REZULTATA'), findsOneWidget);
   });
 
-  testWidgets('postavke mijenjaju vibraciju i smanjene efekte', (tester) async {
+  testWidgets(
+    'postavke mijenjaju vibraciju, smanjene efekte i klasični izgled',
+    (tester) async {
+      final controller = await pumpApp(tester);
+
+      await tester.tap(find.text('POSTAVKE'));
+      await pumpRoute(tester);
+
+      expect(find.text('Zvuk'), findsOneWidget);
+      expect(find.text('Vibracija'), findsOneWidget);
+      expect(find.text('Smanjeni efekti'), findsOneWidget);
+      expect(find.text('Klasični izgled'), findsOneWidget);
+      expect(controller.haptics, isTrue);
+      expect(controller.reducedEffects, isFalse);
+      expect(controller.classicLook, isFalse);
+
+      await tester.tap(find.byType(Switch).at(1));
+      await tester.pump();
+      expect(controller.haptics, isFalse);
+
+      await tester.tap(find.byType(Switch).at(2));
+      await tester.pump();
+      expect(controller.reducedEffects, isTrue);
+      expect(controller.sound, isTrue);
+
+      await tester.tap(find.byType(Switch).at(3));
+      await tester.pump();
+      expect(controller.classicLook, isTrue);
+    },
+  );
+
+  testWidgets('klasični izgled se primjenjuje u igri', (tester) async {
     final controller = await pumpApp(tester);
+    await controller.setClassicLook(true);
 
-    await tester.tap(find.text('POSTAVKE'));
+    await tester.tap(find.text('IGRAJ'));
     await pumpRoute(tester);
+    await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Zvuk'), findsOneWidget);
-    expect(find.text('Vibracija'), findsOneWidget);
-    expect(find.text('Smanjeni efekti'), findsOneWidget);
-    expect(controller.haptics, isTrue);
-    expect(controller.reducedEffects, isFalse);
-
-    await tester.tap(find.byType(Switch).at(1));
-    await tester.pump();
-    expect(controller.haptics, isFalse);
-
-    await tester.tap(find.byType(Switch).at(2));
-    await tester.pump();
-    expect(controller.reducedEffects, isTrue);
-    expect(controller.sound, isTrue);
+    expect(find.byType(GameScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('upute za igru prikazuju sve sekcije', (tester) async {

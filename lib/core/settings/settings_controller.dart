@@ -19,6 +19,7 @@ class SettingsController extends ChangeNotifier {
   bool get sound => _settings.sound;
   bool get haptics => _settings.haptics;
   bool get reducedEffects => _settings.reducedEffects;
+  bool get classicLook => _settings.classicLook;
 
   Future<void> _apply(AppSettings value) async {
     _settings = value;
@@ -36,4 +37,7 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setReducedEffects(bool value) =>
       _apply(_settings.copyWith(reducedEffects: value));
+
+  Future<void> setClassicLook(bool value) =>
+      _apply(_settings.copyWith(classicLook: value));
 }

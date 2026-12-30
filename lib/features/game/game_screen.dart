@@ -371,6 +371,7 @@ class _GameScreenState extends State<GameScreen>
   @override
   Widget build(BuildContext context) {
     final phase = _engine.phase;
+    final classic = widget.settings.classicLook;
     return PopScope(
       canPop: _exiting,
       onPopInvokedWithResult: (didPop, result) {
@@ -383,15 +384,17 @@ class _GameScreenState extends State<GameScreen>
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: classic ? Colors.black : AppColors.background,
         body: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF070A18), Color(0xFF04060D)],
-            ),
-          ),
+          decoration: classic
+              ? const BoxDecoration(color: Colors.black)
+              : const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF070A18), Color(0xFF04060D)],
+                  ),
+                ),
           child: SafeArea(
             child: Focus(
               focusNode: _focusNode,

@@ -68,6 +68,13 @@ npx wrangler@4 pages deploy build/web --project-name scramble --branch main
   donosi bonus 150 × krug, a cijeli krug dodatnih 400 × krug.
 - Sadržaj faza deterministički generira `StageGenerator(seed: 1981)`.
 
+## Izgled
+
+Igra ima dva vizualna stila: zadani **neon** (svemirska pozadina, gradijenti i
+sjaj) i **klasični** arkadni izgled (piksel grafika na crnoj pozadini s CRT
+linijama i ograničenom paletom). Stil se uključuje u **Postavkama** prekidačem
+„Klasični izgled”.
+
 ## Zvuk
 
 Retro efekti (laser, bomba, eksplozija, pogodak, gorivo, nova faza, raketa,
@@ -97,7 +104,7 @@ widgeta.
 ## Spremanje
 
 Najbolji rezultat, povijest od **20 najboljih rezultata** (poredanih po rezultatu,
-pa krugu, pa fazi, pa datumu) i postavke (zvuk, vibracija, smanjeni efekti)
-spremaju se lokalno preko `shared_preferences`. Povijest je dostupna na početnom
+pa krugu, pa fazi, pa datumu) i postavke (zvuk, vibracija, smanjeni efekti,
+klasični izgled) spremaju se lokalno preko `shared_preferences`. Povijest je dostupna na početnom
 ekranu gumbom **POVIJEST REZULTATA**, a stariji pojedinačni rekord automatski se
 migrira u povijest.

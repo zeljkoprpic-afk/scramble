@@ -4,16 +4,23 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
+import 'classic_painter.dart';
 import 'game_config.dart';
 import 'game_engine.dart';
 import 'game_models.dart';
 import 'stage_generator.dart';
 
 /// Crta cijelu scenu u fiksnim logičkim koordinatama (960×540).
+///
+/// Ovisno o postavci [GameEngine.classicLook] bira neonski ili klasični
+/// (arkadni) renderer.
 class GamePainter extends CustomPainter {
-  GamePainter(this.engine) : super(repaint: engine);
+  GamePainter(this.engine)
+    : _classic = ClassicScenePainter(engine),
+      super(repaint: engine);
 
   final GameEngine engine;
+  final ClassicScenePainter _classic;
 
   static const _labelStyle = TextStyle(
     fontFamily: 'Rajdhani',
@@ -61,6 +68,12 @@ class GamePainter extends CustomPainter {
     final sy = size.height / GameConfig.height;
     canvas.save();
     canvas.scale(sx, sy);
+
+    if (engine.classicLook) {
+      _classic.paint(canvas);
+      canvas.restore();
+      return;
+    }
 
     _drawBackground(canvas);
     _drawNebula(canvas);

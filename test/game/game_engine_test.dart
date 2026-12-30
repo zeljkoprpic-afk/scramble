@@ -43,6 +43,17 @@ void main() {
     expect(engine.newRecord, isFalse);
   });
 
+  test('klasični izgled se prenosi iz postavki', () {
+    final engine = makeEngine(settings: const AppSettings(classicLook: true));
+    expect(engine.classicLook, isTrue);
+
+    engine.applySettings(const AppSettings());
+    expect(engine.classicLook, isFalse);
+
+    engine.applySettings(const AppSettings(classicLook: true));
+    expect(engine.classicLook, isTrue);
+  });
+
   test('svijet se skrola i gorivo se troši', () {
     final engine = makeEngine();
     engine.update(1);

@@ -93,6 +93,9 @@ class GameEngine extends ChangeNotifier {
 
   bool get reducedEffects => _settings.reducedEffects;
 
+  /// Uključen klasični (arkadni) izgled — vidi `ClassicScenePainter`.
+  bool get classicLook => _settings.classicLook;
+
   /// Brzina skrolanja svijeta u jedinicama po sekundi.
   double get scrollSpeed =>
       GameConfig.baseScrollSpeed + (loop - 1) * GameConfig.scrollSpeedPerLoop;
@@ -115,6 +118,7 @@ class GameEngine extends ChangeNotifier {
 
   void applySettings(AppSettings settings) {
     _settings = settings;
+    notifyListeners();
   }
 
   // ---------------------------------------------------------------------------
