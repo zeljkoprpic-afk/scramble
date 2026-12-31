@@ -31,8 +31,11 @@ class GameConfig {
   static const int maxLasers = 3;
   static const double bombCooldown = 0.34;
   static const int maxBombs = 3;
-  static const double bombFallSpeed = 300;
-  static const double bombDriftFactor = 0.45;
+
+  /// Bomba zadržava dio brzine broda i pada naprijed u luku (parabola).
+  static const double bombForwardSpeed = 115;
+  static const double bombInitialFallSpeed = 40;
+  static const double bombGravity = 460;
   static const double bombRadius = 8;
   static const double explosionRadius = 44;
 

@@ -264,7 +264,14 @@ class GameEngine extends ChangeNotifier {
   void _tryDropBomb() {
     if (phase != GamePhase.playing || !playerAlive) return;
     if (_bombCooldown > 0 || bombs.length >= GameConfig.maxBombs) return;
-    bombs.add(Bomb(x: shipX - 2, y: shipY + 12));
+    bombs.add(
+      Bomb(
+        x: shipX - 2,
+        y: shipY + 12,
+        vx: GameConfig.bombForwardSpeed,
+        vy: GameConfig.bombInitialFallSpeed,
+      ),
+    );
     _bombCooldown = GameConfig.bombCooldown;
     onBomb?.call();
   }
@@ -541,9 +548,11 @@ class GameEngine extends ChangeNotifier {
 
     for (final bomb in bombs) {
       if (!bomb.alive) continue;
-      bomb.x -= scrollSpeed * GameConfig.bombDriftFactor * dt;
-      bomb.y += GameConfig.bombFallSpeed * dt;
-      if (bomb.x < -24) {
+      // Naprijed u luku: stalna vodoravna brzina i gravitacijsko ubrzanje.
+      bomb.vy += GameConfig.bombGravity * dt;
+      bomb.x += bomb.vx * dt;
+      bomb.y += bomb.vy * dt;
+      if (bomb.x < -24 || bomb.x > GameConfig.width + 60) {
         bomb.alive = false;
         continue;
       }

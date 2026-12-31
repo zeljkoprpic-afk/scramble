@@ -928,13 +928,13 @@ class ClassicScenePainter {
     for (final bomb in engine.bombs) {
       final x = bomb.x;
       final y = bomb.y;
-      // Kockasti trag iza bombe.
+      // Kockasti trag iza bombe (gore-lijevo, suprotno od smjera leta).
       canvas.drawRect(
-        Rect.fromLTWH(x + 6, y - 18, 4, 4),
+        Rect.fromLTWH(x - 10, y - 18, 4, 4),
         Paint()..color = _orange,
       );
       canvas.drawRect(
-        Rect.fromLTWH(x + 8, y - 26, 3, 3),
+        Rect.fromLTWH(x - 15, y - 26, 3, 3),
         Paint()..color = _yellow,
       );
       // Tijelo bombe.

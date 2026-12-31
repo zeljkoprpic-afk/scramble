@@ -826,7 +826,7 @@ class GamePainter extends CustomPainter {
       final x = bomb.x;
       final y = bomb.y;
       canvas.drawLine(
-        Offset(x + 5, y - 20),
+        Offset(x - 5, y - 20),
         Offset(x, y - 3),
         Paint()
           ..color = AppColors.amber.withValues(alpha: 0.35)

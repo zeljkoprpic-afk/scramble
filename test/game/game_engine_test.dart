@@ -132,7 +132,7 @@ void main() {
     expect(shots, 3);
   });
 
-  test('bomba pada, drifta ulijevo i eksplodira na tlu', () {
+  test('bomba leti naprijed u luku, ubrzava i eksplodira na tlu', () {
     final engine = makeEngine();
     var bombs = 0;
     var explosions = 0;
@@ -146,11 +146,23 @@ void main() {
     final bomb = engine.bombs.single;
     final startX = bomb.x;
     final startY = bomb.y;
-    engine.update(0.1);
-    expect(bomb.y, closeTo(startY + GameConfig.bombFallSpeed * 0.1, 0.01));
+    const dt = 0.1;
+    engine.update(dt);
+    expect(bomb.x - startX, closeTo(GameConfig.bombForwardSpeed * dt, 0.01));
     expect(
-      startX - bomb.x,
-      closeTo(engine.scrollSpeed * GameConfig.bombDriftFactor * 0.1, 0.01),
+      bomb.y - startY,
+      closeTo(
+        (GameConfig.bombInitialFallSpeed + GameConfig.bombGravity * dt) * dt,
+        0.01,
+      ),
+    );
+    final vyAfterStep = bomb.vy;
+    expect(
+      vyAfterStep,
+      closeTo(
+        GameConfig.bombInitialFallSpeed + GameConfig.bombGravity * dt,
+        0.01,
+      ),
     );
 
     step(engine, 2.0);

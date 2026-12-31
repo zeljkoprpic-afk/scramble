@@ -181,12 +181,15 @@ class Laser {
   bool alive = true;
 }
 
-/// Bomba koja pada na kopnene ciljeve i driftа ulijevo sa skrolanjem.
+/// Bomba koja leti naprijed u luku (zadržava brzinu broda, a gravitacija je
+/// ubrzava prema tlu).
 class Bomb {
-  Bomb({required this.x, required this.y});
+  Bomb({required this.x, required this.y, required this.vx, required this.vy});
 
   double x;
   double y;
+  double vx;
+  double vy;
   bool alive = true;
 }
 
